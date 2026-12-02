@@ -32,7 +32,7 @@ const db = new sqlite3.Database(dbPath);
 
 function runAsync(sql, params = []) {
   return new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
+    db.run(sql, params, function onRun(err) {
       if (err) reject(err);
       else resolve(this);
     });
@@ -391,3 +391,295 @@ app.post('/api/ad-reward', async (req, res) => {
       reward: AD_REWARD,
       balance: nextBalance
     });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر إضافة مكافأة الإعلان' });
+  }
+});
+
+app.get('/api/partners', async (req, res) => {
+  try {
+    const user = await ensureUser(req.query.userId);
+    const items = await allAsync(
+      `SELECT p.*
+       FROM promotions p
+       WHERE p.status = 'active'
+         AND p.claimed_count < p.target_count
+         AND NOT EXISTS (
+           SELECT 1 FROM partner_claims pc
+           WHERE pc.promo_id = p.id AND pc.user_id = ?
+         )
+       ORDER BY p.id DESC`,
+      [user.user_id]
+    );
+
+    res.json({
+      ok: true,
+      reward: PARTNER_REWARD,
+      partners: items
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر تحميل قائمة الشركاء' });
+  }
+});
+
+app.post('/api/partners/claim', async (req, res) => {
+  try {
+    const { userId, promoId } = req.body || {};
+    const numericId = Number(promoId);
+    if (!numericId) {
+      return res.status(400).json({ ok: false, error: 'معرّف الإعلان غير صحيح' });
+    }
+
+    const user = await ensureUser(userId);
+    const promo = await getAsync(
+      `SELECT * FROM promotions WHERE id = ? AND status = 'active' AND claimed_count < target_count`,
+      [numericId]
+    );
+
+    if (!promo) {
+      return res.status(404).json({ ok: false, error: 'هذا الإعلان لم يعد متاحاً' });
+    }
+
+    const existingClaim = await getAsync(
+      `SELECT id FROM partner_claims WHERE promo_id = ? AND user_id = ?`,
+      [numericId, user.user_id]
+    );
+
+    if (existingClaim) {
+      return res.status(400).json({ ok: false, error: 'تم استلام مكافأة هذا العنصر مسبقاً' });
+    }
+
+    await runAsync(
+      `INSERT INTO partner_claims (promo_id, user_id, claimed_at) VALUES (?, ?, ?)`,
+      [numericId, user.user_id, Math.floor(Date.now() / 1000)]
+    );
+
+    const updatedCount = Number(promo.claimed_count) + 1;
+    const nextPromoStatus = updatedCount >= Number(promo.target_count) ? 'completed' : 'active';
+
+    await runAsync(
+      `UPDATE promotions SET claimed_count = ?, status = ? WHERE id = ?`,
+      [updatedCount, nextPromoStatus, numericId]
+    );
+
+    const nextBalance = roundBalance(Number(user.balance) + PARTNER_REWARD);
+    await runAsync('UPDATE users SET balance = ? WHERE user_id = ?', [nextBalance, user.user_id]);
+
+    res.json({
+      ok: true,
+      reward: PARTNER_REWARD,
+      balance: nextBalance,
+      url: promo.url
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر تأكيد مكافأة الشريك' });
+  }
+});
+
+app.post('/api/withdraw', async (req, res) => {
+  try {
+    const { userId, amount, walletAddress } = req.body || {};
+    const numericAmount = Number(amount);
+    const cleanWallet = String(walletAddress || '').trim();
+
+    if (!Number.isFinite(numericAmount) || numericAmount < MIN_WITHDRAW) {
+      return res.status(400).json({
+        ok: false,
+        error: `الحد الأدنى للسحب هو ${MIN_WITHDRAW.toFixed(2)} USDT`
+      });
+    }
+
+    if (!cleanWallet || cleanWallet.length < 20) {
+      return res.status(400).json({
+        ok: false,
+        error: 'يرجى إدخال عنوان محفظة TON صحيح'
+      });
+    }
+
+    const user = await ensureUser(userId);
+    const currentBalance = roundBalance(user.balance);
+
+    if (numericAmount > currentBalance) {
+      return res.status(400).json({
+        ok: false,
+        error: 'الرصيد غير كافٍ لإتمام طلب السحب'
+      });
+    }
+
+    const nextBalance = roundBalance(currentBalance - numericAmount);
+    await runAsync('UPDATE users SET balance = ? WHERE user_id = ?', [nextBalance, user.user_id]);
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const insertRes = await runAsync(
+      `INSERT INTO withdrawals (user_id, amount, wallet_address, network, status, created_at)
+       VALUES (?, ?, ?, 'ton', 'pending', ?)`,
+      [user.user_id, numericAmount, cleanWallet, nowSec]
+    );
+
+    await sendTelegramMessage(
+      ADMIN_ID,
+      `💸 <b>طلب سحب جديد (TON)</b>\n` +
+      `• رقم الطلب: <code>#${insertRes.lastID}</code>\n` +
+      `• اللاعب: <code>${escapeHtml(user.user_id)}</code>\n` +
+      `• المبلغ: <b>${numericAmount} USDT</b>\n` +
+      `• الشبكة: <b>TON</b>\n` +
+      `• المحفظة: <code>${escapeHtml(cleanWallet)}</code>`
+    );
+
+    res.json({
+      ok: true,
+      requestId: insertRes.lastID,
+      balance: nextBalance
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر تسجيل طلب السحب' });
+  }
+});
+
+app.post('/api/promotions', async (req, res) => {
+  try {
+    const { userId, promoType, title, url, packageKey } = req.body || {};
+    const cleanType = promoType === 'bot' ? 'bot' : 'channel';
+    const cleanTitle = String(title || '').trim();
+    const cleanUrl = String(url || '').trim();
+    const pkg = PACKAGES[String(packageKey || '')];
+
+    if (!cleanTitle) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال اسم القناة أو البوت' });
+    }
+
+    if (!cleanUrl || (!cleanUrl.startsWith('https://') && !cleanUrl.startsWith('http://') && !cleanUrl.startsWith('@'))) {
+      return res.status(400).json({ ok: false, error: 'يرجى إدخال رابط صحيح للقناة أو البوت' });
+    }
+
+    if (!pkg) {
+      return res.status(400).json({ ok: false, error: 'يرجى اختيار باقة صحيحة (50 أو 100 أو 200)' });
+    }
+
+    const formattedUrl = cleanUrl.startsWith('@')
+      ? `https://t.me/${cleanUrl.slice(1)}`
+      : cleanUrl;
+
+    const user = await ensureUser(userId);
+    const createdAt = Math.floor(Date.now() / 1000);
+
+    const insertRes = await runAsync(
+      `INSERT INTO promotions (promoter_id, promo_type, title, url, target_count, claimed_count, price_usdt, created_at, status)
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?, 'pending')`,
+      [user.user_id, cleanType, cleanTitle, formattedUrl, pkg.count, pkg.priceUsdt, createdAt]
+    );
+
+    const promoId = insertRes.lastID;
+    const promoRecord = await getAsync('SELECT * FROM promotions WHERE id = ?', [promoId]);
+    const immediateCheck = await checkUsdtPaymentForPromo(promoRecord);
+
+    if (immediateCheck.matched) {
+      await runAsync(
+        `INSERT OR IGNORE INTO used_transactions (tx_key, promo_id, used_at) VALUES (?, ?, ?)`,
+        [immediateCheck.txId, promoId, Math.floor(Date.now() / 1000)]
+      );
+      await runAsync(
+        `UPDATE promotions SET status = 'active', tx_hash = ? WHERE id = ?`,
+        [immediateCheck.txId, promoId]
+      );
+
+      await sendTelegramMessage(
+        ADMIN_ID,
+        `✅ <b>تفعيل ترويج تلقائي فوري (USDT - TON)</b>\n` +
+        `• النوع: ${cleanType === 'bot' ? 'بوت' : 'قناة'}\n` +
+        `• الاسم: ${escapeHtml(cleanTitle)}\n` +
+        `• الرابط: ${escapeHtml(formattedUrl)}\n` +
+        `• الباقة: ${pkg.count} (${pkg.priceUsdt} USDT)\n` +
+        `• المعاملة: <code>${escapeHtml(immediateCheck.txId)}</code>`
+      );
+
+      return res.json({
+        ok: true,
+        promoId,
+        status: 'active',
+        message: 'تم التحقق من وصول USDT تلقائياً وتم نشر الترويج في قسم الشركاء.'
+      });
+    }
+
+    await sendTelegramMessage(
+      ADMIN_ID,
+      `📢 <b>طلب ترويج بانتظار التحقق التلقائي</b>\n` +
+      `• رقم الطلب: <code>#${promoId}</code>\n` +
+      `• النوع: ${cleanType === 'bot' ? 'بوت' : 'قناة'}\n` +
+      `• الاسم: ${escapeHtml(cleanTitle)}\n` +
+      `• الرابط: ${escapeHtml(formattedUrl)}\n` +
+      `• الباقة: ${pkg.count} (المطلوب: ${pkg.priceUsdt} USDT)\n` +
+      `• المحفظة: <code>${RECEIVER_WALLET}</code>`
+    );
+
+    res.json({
+      ok: true,
+      promoId,
+      status: 'pending',
+      message: `تم تسجيل الطلب. أرسل ${pkg.priceUsdt} USDT (شبكة TON) إلى المحفظة وسيتم التفعيل تلقائياً عند وصول المعاملة.`
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر إرسال طلب الترويج' });
+  }
+});
+
+app.get('/api/promotions/status', async (req, res) => {
+  try {
+    const promoId = Number(req.query.promoId);
+    if (!promoId) {
+      return res.status(400).json({ ok: false, error: 'معرّف الطلب مطلوب' });
+    }
+
+    let promo = await getAsync('SELECT * FROM promotions WHERE id = ?', [promoId]);
+    if (!promo) {
+      return res.status(404).json({ ok: false, error: 'الطلب غير موجود' });
+    }
+
+    if (promo.status === 'pending') {
+      const check = await checkUsdtPaymentForPromo(promo);
+      if (check.matched) {
+        await runAsync(
+          `INSERT OR IGNORE INTO used_transactions (tx_key, promo_id, used_at) VALUES (?, ?, ?)`,
+          [check.txId, promo.id, Math.floor(Date.now() / 1000)]
+        );
+        await runAsync(
+          `UPDATE promotions SET status = 'active', tx_hash = ? WHERE id = ? AND status = 'pending'`,
+          [check.txId, promo.id]
+        );
+        promo = await getAsync('SELECT * FROM promotions WHERE id = ?', [promoId]);
+
+        await sendTelegramMessage(
+          ADMIN_ID,
+          `✅ <b>تفعيل ترويج تلقائي (USDT - TON)</b>\n` +
+          `• رقم الطلب: <code>#${promo.id}</code>\n` +
+          `• الاسم: ${escapeHtml(promo.title)}\n` +
+          `• الباقة: ${promo.target_count} (${promo.price_usdt} USDT)\n` +
+          `• المعاملة: <code>${escapeHtml(check.txId)}</code>`
+        );
+      }
+    }
+
+    res.json({
+      ok: true,
+      status: promo.status,
+      promo
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر فحص حالة الترويج' });
+  }
+});
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+initDatabase()
+  .then(() => {
+    setInterval(runAutoVerificationCycle, 12000);
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to initialize database:', err.message);
+  });
