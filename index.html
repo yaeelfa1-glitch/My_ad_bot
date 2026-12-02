@@ -10,16 +10,19 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
+
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 0%, #1b2244 0%, #090c18 68%, #05070f 100%);
+      background: radial-gradient(circle at top, #132247 0%, #070b16 68%);
       color: #f4f7ff;
-      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, sans-serif;
+      padding: 16px 14px 32px;
       display: flex;
       justify-content: center;
     }
+
     .app-container {
       width: 100%;
       max-width: 440px;
@@ -27,195 +30,237 @@
       flex-direction: column;
       gap: 14px;
     }
+
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: 16px;
-      background: rgba(20, 27, 54, 0.78);
-      border: 1px solid rgba(125, 165, 255, 0.25);
+      background: rgba(14, 24, 52, 0.85);
+      border: 1px solid rgba(99, 155, 255, 0.28);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
+
     .brand-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #ffd86b;
+      color: #ffffff;
+      letter-spacing: 0.2px;
     }
+
     .user-badge {
       font-size: 12px;
-      color: #b8c7f0;
+      color: #9ec2ff;
+      background: rgba(34, 70, 145, 0.35);
+      border: 1px solid rgba(110, 165, 255, 0.25);
+      padding: 5px 10px;
+      border-radius: 999px;
       direction: ltr;
     }
+
     .balance-card {
-      background: linear-gradient(145deg, rgba(28, 38, 76, 0.92), rgba(14, 19, 40, 0.96));
-      border: 1px solid rgba(255, 214, 102, 0.38);
-      border-radius: 20px;
       padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(22, 39, 82, 0.92), rgba(10, 16, 34, 0.96));
+      border: 1px solid rgba(105, 168, 255, 0.38);
+      box-shadow: 0 0 24px rgba(56, 132, 255, 0.2), 0 12px 28px rgba(0, 0, 0, 0.5);
       text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 22px rgba(255, 214, 102, 0.08);
     }
+
     .balance-label {
       font-size: 13px;
-      color: #c5d2f5;
-      margin-bottom: 6px;
+      color: #b7ccf5;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
+
     .balance-value {
       font-size: 28px;
       font-weight: 900;
-      color: #ffd86b;
+      color: #ffffff;
       direction: ltr;
+      text-shadow: 0 0 14px rgba(96, 165, 250, 0.45);
     }
+
+    .balance-currency {
+      font-size: 14px;
+      color: #67e8f9;
+      font-weight: 700;
+      margin-inline-start: 4px;
+    }
+
     .screen {
       display: none;
       flex-direction: column;
       gap: 12px;
     }
+
     .screen.active {
       display: flex;
     }
-    .menu-box {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-    .glow-btn {
+
+    .menu-btn {
       width: 100%;
       padding: 15px 16px;
       border-radius: 16px;
-      border: 1px solid rgba(118, 172, 255, 0.42);
-      background: linear-gradient(145deg, rgba(29, 42, 84, 0.9), rgba(15, 21, 44, 0.95));
+      border: 1px solid rgba(110, 168, 255, 0.36);
+      background: linear-gradient(145deg, rgba(19, 34, 72, 0.92), rgba(11, 19, 41, 0.96));
       color: #ffffff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(77, 138, 255, 0.22);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px rgba(59, 130, 246, 0.14);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      text-align: center;
     }
-    .glow-btn:active {
-      transform: scale(0.98);
+
+    .menu-btn:active {
+      transform: scale(0.985);
     }
-    .promo-cta-btn {
-      border-color: rgba(255, 214, 102, 0.65);
-      background: linear-gradient(145deg, rgba(72, 54, 16, 0.92), rgba(33, 25, 9, 0.96));
-      color: #ffe38e;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 210, 77, 0.25);
+
+    .menu-btn.primary {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: rgba(147, 197, 253, 0.65);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.38);
     }
-    .back-gold-btn {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 15px;
-      border: 1px solid rgba(255, 216, 107, 0.75);
-      background: linear-gradient(145deg, #f4c430, #c89110);
-      color: #111524;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(244, 196, 48, 0.28);
-      margin-top: 4px;
-    }
-    .ads-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+
+    .panel-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(13, 23, 49, 0.9);
+      border: 1px solid rgba(105, 168, 255, 0.3);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
       gap: 12px;
-      margin: 8px 0;
     }
-    .ad-square {
-      aspect-ratio: 1 / 1;
-      border-radius: 20px;
-      border: 1px solid rgba(125, 178, 255, 0.45);
-      background: linear-gradient(160deg, rgba(31, 44, 88, 0.92), rgba(13, 19, 39, 0.97));
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(84, 145, 255, 0.22);
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .ads-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .ad-box {
+      padding: 16px 12px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(23, 40, 84, 0.92), rgba(10, 17, 36, 0.96));
+      border: 1px solid rgba(110, 168, 255, 0.35);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.16);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      padding: 12px;
+      justify-content: space-between;
+      gap: 10px;
       text-align: center;
     }
-    .ad-square:active {
-      transform: scale(0.97);
-    }
-    .ad-network-name {
-      font-size: 17px;
-      font-weight: 900;
+
+    .ad-provider {
+      font-size: 15px;
+      font-weight: 800;
       color: #ffffff;
     }
+
     .ad-reward-tag {
       font-size: 12px;
-      color: #7ee8b7;
       font-weight: 700;
+      color: #6ee7b7;
       direction: ltr;
     }
-    .card-panel {
-      background: rgba(18, 25, 50, 0.88);
-      border: 1px solid rgba(125, 165, 255, 0.28);
-      border-radius: 18px;
-      padding: 14px;
+
+    .action-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .partner-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
+
     .partner-item {
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(18, 32, 68, 0.92);
+      border: 1px solid rgba(110, 168, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px;
-      border-radius: 15px;
-      background: rgba(27, 37, 74, 0.85);
-      border: 1px solid rgba(125, 178, 255, 0.32);
     }
+
     .partner-info {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
+
     .partner-title {
       font-size: 14px;
       font-weight: 800;
       color: #ffffff;
     }
+
     .partner-meta {
       font-size: 12px;
-      color: #7ee8b7;
-      font-weight: 700;
+      color: #86efac;
       direction: ltr;
       text-align: right;
     }
-    .partner-action-btn {
+
+    .claim-btn {
       padding: 9px 14px;
-      border-radius: 12px;
+      border-radius: 11px;
       border: none;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      background: linear-gradient(135deg, #059669, #10b981);
       color: #ffffff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
+
     .invite-box {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border-radius: 14px;
       background: rgba(9, 13, 28, 0.92);
-      border: 1px solid rgba(125, 178, 255, 0.4);
+      border: 1px solid rgba(125, 178, 255, 0.34);
       color: #cfe0ff;
-      font-size: 13px;
+      font-size: 12px;
       direction: ltr;
       text-align: center;
       word-break: break-all;
     }
+
     .note-text {
-      font-size: 13px;
+      font-size: 12px;
       color: #cbd7f5;
       text-align: center;
-      line-height: 1.5;
+      line-height: 1.6;
     }
+
     .network-word {
       font-size: 14px;
       font-weight: 900;
@@ -224,5 +269,515 @@
       letter-spacing: 1px;
       text-transform: lowercase;
     }
+
     .input-field {
-      width: 100
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(110, 168, 255, 0.35);
+      background: rgba(8, 13, 27, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #60a5fa;
+    }
+
+    .type-row,
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pkg-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .choice-btn {
+      padding: 11px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(110, 168, 255, 0.32);
+      background: rgba(15, 26, 56, 0.9);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .choice-btn.selected {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      border-color: #93c5fd;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .wallet-box {
+      padding: 11px;
+      border-radius: 12px;
+      background: rgba(7, 11, 22, 0.95);
+      border: 1px dashed rgba(125, 178, 255, 0.45);
+      color: #93c5fd;
+      font-size: 11px;
+      direction: ltr;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .back-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(20, 30, 56, 0.9);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-msg.err {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <div class="brand-title">AdReward USDT</div>
+      <div class="user-badge" id="userBadge">ID: ...</div>
+    </div>
+
+    <div class="balance-card" id="playerBalanceCard">
+      <div class="balance-label">رصيد اللاعب</div>
+      <div class="balance-value">
+        <span id="balanceValue">0</span><span class="balance-currency">USDT</span>
+      </div>
+    </div>
+
+    <div class="status-msg" id="statusMessage"></div>
+
+    <!-- الشاشة الرئيسية -->
+    <div class="screen active" id="screen-home">
+      <button class="menu-btn" type="button" onclick="openScreen('ads')">مشاهدة الإعلانات</button>
+      <button class="menu-btn" type="button" onclick="openScreen('partners')">الشركاء</button>
+      <button class="menu-btn" type="button" onclick="openScreen('invite')">دعوة أصدقاء</button>
+      <button class="menu-btn" type="button" onclick="openScreen('withdraw')">سحب</button>
+      <button class="menu-btn primary" type="button" onclick="openScreen('promote')">ابدأ الترويج الآن</button>
+    </div>
+
+    <!-- شاشة مشاهدة الإعلانات -->
+    <div class="screen" id="screen-ads">
+      <div class="panel-card">
+        <div class="panel-title">مشاهدة الإعلانات</div>
+        <div class="ads-grid">
+          <div class="ad-box">
+            <div class="ad-provider">AdsGram</div>
+            <div class="ad-reward-tag">+0.0003 USDT</div>
+            <button class="action-btn" id="btnAdAdsgram" type="button" onclick="watchAd('adsgram')">مشاهدة</button>
+          </div>
+          <div class="ad-box">
+            <div class="ad-provider">Monetag</div>
+            <div class="ad-reward-tag">+0.0003 USDT</div>
+            <button class="action-btn" id="btnAdMonetag" type="button" onclick="watchAd('monetag')">مشاهدة</button>
+          </div>
+        </div>
+      </div>
+      <button class="back-btn" type="button" onclick="openScreen('home')">الرجوع للرئيسية</button>
+    </div>
+
+    <!-- شاشة الشركاء -->
+    <div class="screen" id="screen-partners">
+      <div class="panel-card">
+        <div class="panel-title">الشركاء</div>
+        <div class="note-text">مكافأة 0.005 USDT مرة واحدة لكل عنصر ويختفي فوراً بعد التنفيذ.</div>
+        <div class="partner-list" id="partnersList">
+          <div class="note-text">جاري تحميل العناصر...</div>
+        </div>
+      </div>
+      <button class="back-btn" type="button" onclick="openScreen('home')">الرجوع للرئيسية</button>
+    </div>
+
+    <!-- شاشة دعوة أصدقاء -->
+    <div class="screen" id="screen-invite">
+      <div class="panel-card">
+        <div class="panel-title">دعوة أصدقاء</div>
+        <div class="invite-box" id="inviteLinkBox">https://t.me/AdRewardUsdt_bot?start=ref_guest</div>
+        <button class="action-btn" type="button" onclick="copyInviteLink()">نسخ رابط الدعوة</button>
+        <div class="note-text">يفتح الرابط داخل تليجرام بدون مكافأة وبلا شرط مشاهدة إعلانات.</div>
+      </div>
+      <button class="back-btn" type="button" onclick="openScreen('home')">الرجوع للرئيسية</button>
+    </div>
+
+    <!-- شاشة السحب -->
+    <div class="screen" id="screen-withdraw">
+      <div class="panel-card">
+        <div class="panel-title">سحب</div>
+        <input class="input-field" id="withdrawAmount" type="number" step="0.0001" min="0.10" placeholder="المبلغ (USDT)" />
+        <div class="note-text">الحد الادنى للسحب 0.10</div>
+        <input class="input-field" id="withdrawWallet" type="text" placeholder="عنوان محفظة TON" />
+        <div class="network-word">ton</div>
+        <button class="action-btn" id="btnWithdraw" type="button" onclick="submitWithdraw()">تأكيد السحب</button>
+      </div>
+      <button class="back-btn" type="button" onclick="openScreen('home')">الرجوع للرئيسية</button>
+    </div>
+
+    <!-- شاشة ابدأ الترويج الآن -->
+    <div class="screen" id="screen-promote">
+      <div class="panel-card">
+        <div class="panel-title">ابدأ الترويج الآن</div>
+        <div class="type-row">
+          <button class="choice-btn selected" id="typeChannelBtn" type="button" onclick="selectPromoType('channel')">قناة</button>
+          <button class="choice-btn" id="typeBotBtn" type="button" onclick="selectPromoType('bot')">بوت</button>
+        </div>
+        <input class="input-field" id="promoTitle" type="text" placeholder="الاسم" />
+        <input class="input-field" id="promoUrl" type="text" placeholder="الرابط" />
+        <div class="pkg-grid">
+          <button class="choice-btn selected" id="pkg50Btn" type="button" onclick="selectPackage('50')">50<br />1 usdt</button>
+          <button class="choice-btn" id="pkg100Btn" type="button" onclick="selectPackage('100')">100<br />2 usdt</button>
+          <button class="choice-btn" id="pkg200Btn" type="button" onclick="selectPackage('200')">200<br />3 usdt</button>
+        </div>
+        <div class="note-text">الدفع عبر USDT على شبكة TON إلى المحفظة التالية مع موافقة تلقائية:</div>
+        <div class="wallet-box" id="receiverWalletBox">UQCdp7ZsYCao6qQwFxI7QG7J98cVDiF_KyEtiwq8RuF-XGsH</div>
+        <button class="action-btn" id="btnPromote" type="button" onclick="submitPromotion()">إرسال طلب الترويج</button>
+      </div>
+      <button class="back-btn" type="button" onclick="openScreen('home')">الرجوع للرئيسية</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param ? String(tg.initDataUnsafe.start_param) : '';
+    const refParam = startParam.startsWith('ref_') ? startParam.replace(/^ref_/, '') : '';
+
+    const rawUserId = tgUser && tgUser.id
+      ? String(tgUser.id)
+      : (new URLSearchParams(window.location.search).get('userId') || 'guest_user');
+
+    let selectedPromoType = 'channel';
+    let selectedPackageKey = '50';
+    let currentInviteLink = `https://t.me/AdRewardUsdt_bot?start=ref_${rawUserId}`;
+    let activePromoPollTimer = null;
+
+    function showMessage(text, isError = false) {
+      const box = document.getElementById('statusMessage');
+      box.textContent = text;
+      box.className = `status-msg show ${isError ? 'err' : 'ok'}`;
+    }
+
+    function clearMessage() {
+      const box = document.getElementById('statusMessage');
+      box.className = 'status-msg';
+      box.textContent = '';
+    }
+
+    function updateBalanceDisplay(val) {
+      const num = Number(val || 0);
+      const formatted = Number.isInteger(num) ? String(num) : String(parseFloat(num.toFixed(6)));
+      document.getElementById('balanceValue').textContent = formatted;
+    }
+
+    function openScreen(screenName) {
+      clearMessage();
+      document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) target.classList.add('active');
+
+      const balanceCard = document.getElementById('playerBalanceCard');
+      if (screenName === 'promote') {
+        balanceCard.style.display = 'none';
+      } else {
+        balanceCard.style.display = 'block';
+      }
+
+      if (screenName === 'partners') {
+        loadPartners();
+      }
+    }
+
+    async function loadState() {
+      try {
+        const params = new URLSearchParams({
+          userId: rawUserId,
+          username: tgUser && tgUser.username ? tgUser.username : '',
+          firstName: tgUser && tgUser.first_name ? tgUser.first_name : '',
+          ref: refParam
+        });
+
+        const res = await fetch(`/api/state?${params.toString()}`);
+        const data = await res.json();
+        if (data && data.ok) {
+          document.getElementById('userBadge').textContent = `ID: ${data.user.userId}`;
+          updateBalanceDisplay(data.user.balance);
+          if (data.user.inviteLink) {
+            currentInviteLink = data.user.inviteLink;
+            document.getElementById('inviteLinkBox').textContent = currentInviteLink;
+          }
+          if (data.config && data.config.receiverWallet) {
+            document.getElementById('receiverWalletBox').textContent = data.config.receiverWallet;
+          }
+        }
+      } catch (err) {
+        showMessage('تعذر الاتصال بالخادم حالياً', true);
+      }
+    }
+
+    async function watchAd(provider) {
+      const btnId = provider === 'adsgram' ? 'btnAdAdsgram' : 'btnAdMonetag';
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      clearMessage();
+
+      try {
+        const res = await fetch('/api/ad-reward', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: rawUserId, provider })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          updateBalanceDisplay(data.balance);
+          showMessage(`تمت إضافة مكافأة ${provider} بنجاح (+0.0003 USDT)`);
+        } else {
+          showMessage((data && data.error) || 'تعذر احتساب المكافأة', true);
+        }
+      } catch (err) {
+        showMessage('حدث خطأ أثناء الاتصال بالخادم', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadPartners() {
+      const listEl = document.getElementById('partnersList');
+      listEl.innerHTML = '<div class="note-text">جاري تحميل العناصر...</div>';
+
+      try {
+        const res = await fetch(`/api/partners?userId=${encodeURIComponent(rawUserId)}`);
+        const data = await res.json();
+        if (!data || !data.ok) {
+          listEl.innerHTML = '<div class="note-text">تعذر تحميل عناصر الشركاء</div>';
+          return;
+        }
+
+        if (!Array.isArray(data.partners) || data.partners.length === 0) {
+          listEl.innerHTML = '<div class="note-text">لا توجد عناصر متاحة حالياً في الشركاء.</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        data.partners.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'partner-item';
+          row.id = `partner-row-${item.id}`;
+
+          const info = document.createElement('div');
+          info.className = 'partner-info';
+
+          const title = document.createElement('div');
+          title.className = 'partner-title';
+          title.textContent = item.title;
+
+          const meta = document.createElement('div');
+          meta.className = 'partner-meta';
+          meta.textContent = `${item.promo_type === 'bot' ? 'BOT' : 'CHANNEL'} | +0.005 USDT`;
+
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const claimBtn = document.createElement('button');
+          claimBtn.className = 'claim-btn';
+          claimBtn.type = 'button';
+          claimBtn.textContent = 'تنفيذ';
+          claimBtn.onclick = () => claimPartner(item.id, item.url, row);
+
+          row.appendChild(info);
+          row.appendChild(claimBtn);
+          listEl.appendChild(row);
+        });
+      } catch (err) {
+        listEl.innerHTML = '<div class="note-text">خطأ في الاتصال بالخادم</div>';
+      }
+    }
+
+    async function claimPartner(promoId, url, rowEl) {
+      if (url && tg && tg.openLink) {
+        tg.openLink(url);
+      } else if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      try {
+        const res = await fetch('/api/partners/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: rawUserId, promoId })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          updateBalanceDisplay(data.balance);
+          if (rowEl) rowEl.remove();
+          const listEl = document.getElementById('partnersList');
+          if (listEl && listEl.children.length === 0) {
+            listEl.innerHTML = '<div class="note-text">لا توجد عناصر متاحة حالياً في الشركاء.</div>';
+          }
+          showMessage('تم استلام مكافأة الشريك (+0.005 USDT) وإخفاء العنصر');
+        } else {
+          showMessage((data && data.error) || 'تعذر تأكيد المكافأة', true);
+        }
+      } catch (err) {
+        showMessage('حدث خطأ أثناء تأكيد المكافأة', true);
+      }
+    }
+
+    function copyInviteLink() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentInviteLink).catch(() => {});
+      }
+      showMessage('تم نسخ رابط الدعوة');
+    }
+
+    async function submitWithdraw() {
+      const amountVal = document.getElementById('withdrawAmount').value.trim();
+      const walletVal = document.getElementById('withdrawWallet').value.trim();
+      const btn = document.getElementById('btnWithdraw');
+
+      btn.disabled = true;
+      clearMessage();
+
+      try {
+        const res = await fetch('/api/withdraw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: rawUserId,
+            amount: amountVal,
+            walletAddress: walletVal
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          updateBalanceDisplay(data.balance);
+          document.getElementById('withdrawAmount').value = '';
+          document.getElementById('withdrawWallet').value = '';
+          showMessage('تم إرسال طلب السحب على شبكة TON وإشعار الأدمن');
+        } else {
+          showMessage((data && data.error) || 'تعذر تنفيذ طلب السحب', true);
+        }
+      } catch (err) {
+        showMessage('حدث خطأ أثناء إرسال طلب السحب', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function selectPromoType(type) {
+      selectedPromoType = type === 'bot' ? 'bot' : 'channel';
+      document.getElementById('typeChannelBtn').classList.toggle('selected', selectedPromoType === 'channel');
+      document.getElementById('typeBotBtn').classList.toggle('selected', selectedPromoType === 'bot');
+    }
+
+    function selectPackage(pkgKey) {
+      selectedPackageKey = ['50', '100', '200'].includes(pkgKey) ? pkgKey : '50';
+      document.getElementById('pkg50Btn').classList.toggle('selected', selectedPackageKey === '50');
+      document.getElementById('pkg100Btn').classList.toggle('selected', selectedPackageKey === '100');
+      document.getElementById('pkg200Btn').classList.toggle('selected', selectedPackageKey === '200');
+    }
+
+    function startPromoPolling(promoId) {
+      if (activePromoPollTimer) {
+        clearInterval(activePromoPollTimer);
+      }
+      let checks = 0;
+      activePromoPollTimer = setInterval(async () => {
+        checks += 1;
+        if (checks > 30) {
+          clearInterval(activePromoPollTimer);
+          return;
+        }
+        try {
+          const res = await fetch(`/api/promotions/status?promoId=${encodeURIComponent(promoId)}`);
+          const data = await res.json();
+          if (data && data.ok && data.status === 'active') {
+            clearInterval(activePromoPollTimer);
+            showMessage('تم تأكيد وصول USDT تلقائياً ونشر الترويج في الشركاء');
+          }
+        } catch (_) {}
+      }, 6000);
+    }
+
+    async function submitPromotion() {
+      const titleVal = document.getElementById('promoTitle').value.trim();
+      const urlVal = document.getElementById('promoUrl').value.trim();
+      const btn = document.getElementById('btnPromote');
+
+      btn.disabled = true;
+      clearMessage();
+
+      try {
+        const res = await fetch('/api/promotions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: rawUserId,
+            promoType: selectedPromoType,
+            title: titleVal,
+            url: urlVal,
+            packageKey: selectedPackageKey
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          document.getElementById('promoTitle').value = '';
+          document.getElementById('promoUrl').value = '';
+          showMessage(data.message || 'تم تسجيل طلب الترويج');
+          if (data.status !== 'active' && data.promoId) {
+            startPromoPolling(data.promoId);
+          }
+        } else {
+          showMessage((data && data.error) || 'تعذر إرسال طلب الترويج', true);
+        }
+      } catch (err) {
+        showMessage('حدث خطأ أثناء إرسال طلب الترويج', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
