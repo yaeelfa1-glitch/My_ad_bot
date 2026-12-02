@@ -284,18 +284,110 @@ async function runAutoVerificationCycle() {
   }
 }
 
+async function handleTelegramUpdate(update) {
+  const msg = update && update.message;
+  if (!msg || !msg.chat) return;
+
+  const chatId = msg.chat.id;
+  const from = msg.from || {};
+  const text = String(msg.text || '').trim();
+
+  let startParam = '';
+  if (text.startsWith('/start')) {
+    const parts = text.split(/\s+/);
+    startParam = parts[1] || '';
+  }
+
+  const invitedBy = startParam.startsWith('ref_') ? startParam.replace(/^ref_/, '') : null;
+  await ensureUser(from.id, {
+    username: from.username || '',
+    firstName: from.first_name || '',
+    invitedBy
+  });
+
+  if (text.startsWith('/start')) {
+    await sendTelegramMessage(
+      chatId,
+      `أهلاً بك في <b>AdReward USDT</b> 👋\n\n` +
+      `شاهد الإعلانات، نفّذ مهام الشركاء، ادعُ أصدقاءك، أو ابدأ الترويج لقناتك أو بوتك بسهولة.`,
+      {
+        inline_keyboard: [
+          [
+            {
+              text: '🚀 فتح التطبيق المصغّر',
+              web_app: { url: WEB_APP_URL }
+            }
+          ]
+        ]
+      }
+    );
+  }
+}
+
+app.post('/webhook', async (req, res) => {
+  res.status(200).send('OK');
+  try {
+    await handleTelegramUpdate(req.body || {});
+  } catch (err) {
+    console.error('Webhook handling error:', err.message);
+  }
+});
+
 app.post(`/bot${BOT_TOKEN}`, async (req, res) => {
   res.status(200).send('OK');
   try {
-    const update = req.body || {};
-    const msg = update.message;
-    if (!msg || !msg.chat) return;
+    await handleTelegramUpdate(req.body || {});
+  } catch (err) {
+    console.error('Bot webhook handling error:', err.message);
+  }
+});
 
-    const chatId = msg.chat.id;
-    const from = msg.from || {};
-    const text = String(msg.text || '').trim();
+app.get('/api/state', async (req, res) => {
+  try {
+    const user = await ensureUser(req.query.userId, {
+      username: req.query.username || '',
+      firstName: req.query.firstName || '',
+      invitedBy: req.query.ref || ''
+    });
 
-    let startParam = '';
-    if (text.startsWith('/start')) {
-      const parts = text.split(/\s+/);
-      startParam = parts
+    const rawIdForInvite = user.user_id.replace(/^tg_/, '');
+    const inviteLink = `https://t.me/${BOT_USERNAME}?start=ref_${rawIdForInvite}`;
+
+    res.json({
+      ok: true,
+      user: {
+        userId: user.user_id,
+        balance: roundBalance(user.balance),
+        inviteLink
+      },
+      config: {
+        adReward: AD_REWARD,
+        partnerReward: PARTNER_REWARD,
+        minWithdraw: MIN_WITHDRAW,
+        receiverWallet: RECEIVER_WALLET,
+        packages: PACKAGES
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'تعذر تحميل بيانات اللاعب' });
+  }
+});
+
+app.post('/api/ad-reward', async (req, res) => {
+  try {
+    const { userId, provider } = req.body || {};
+    const validProviders = ['adsgram', 'monetag'];
+    if (!validProviders.includes(String(provider || '').toLowerCase())) {
+      return res.status(400).json({ ok: false, error: 'مزود إعلان غير صالح' });
+    }
+
+    const user = await ensureUser(userId);
+    const nextBalance = roundBalance(Number(user.balance) + AD_REWARD);
+
+    await runAsync('UPDATE users SET balance = ? WHERE user_id = ?', [nextBalance, user.user_id]);
+
+    res.json({
+      ok: true,
+      reward: AD_REWARD,
+      balance: nextBalance
+    });
